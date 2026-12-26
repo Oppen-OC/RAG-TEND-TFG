@@ -18,7 +18,7 @@
 - **Full pipeline, built solo:** scraping, document parsing, vector indexing, LLM extraction, SQL Server and a Django dashboard.
 - **47 structured fields per tender**, extracted from documents that follow no common template.
 - **Measured quality:** Context Precision 0.79, Response Relevancy 0.79 and Faithfulness 0.76 on a random sample of 30 tenders.
-- **41 automated tests** that run without SQL Server, the LLM API or a `.env` file.
+- **42 automated tests** that run without SQL Server, the LLM API or a `.env` file.
 
 ## The problem
 
@@ -65,7 +65,7 @@ flowchart LR
 | Parsing | Downloads each annex and extracts PDF text page by page, detecting document sections and keeping tables readable. DOCX and ODT are extracted as plain text but are not chunked yet. | pdfplumber (python-docx, odfpy) |
 | Chunking | Splits each detected section recursively (800 chars, 400 overlap) and carries the section context into its chunks. | LangChain text splitters |
 | Indexing | Embeds every chunk into a cosine-distance collection, rebuilt for each document. | nomic-embed-text, ChromaDB |
-| Retrieval | Semantic search plus keyword matching (per-field keyword lists in `Strings.json`), re-ranked with BM25. | rank-bm25, spaCy (lemmatisation) |
+| Retrieval | Semantic search plus keyword matching (per-field keyword lists in `Strings.json`), re-scored by field keywords and expected section. BM25 ranks the chunks that fall below the score threshold. | rank-bm25, spaCy (lemmatisation) |
 | Extraction | One prompt per field. Each answer is captured as a typed record together with the chunks it came from (traceability). | OpenAI-compatible API, Pydantic |
 | Serving | Dashboard, statistics, Excel export, saved tenders and per-user alert rules. | Django |
 

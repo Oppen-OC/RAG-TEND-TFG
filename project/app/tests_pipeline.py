@@ -136,6 +136,15 @@ class DocumentHandlerTests(unittest.TestCase):
             self.assertTrue(d["chunks"] and all(isinstance(c, str) for c in d["chunks"]))
 
 
+class RerankingTests(unittest.TestCase):
+    def test_usa_el_indice_completo_del_chunk(self):
+        rag = ro.RAG.__new__(ro.RAG)
+        rag.min_score = 0.6
+        rag.rerank_chunk = MagicMock(return_value=0.9)
+        self.assertEqual(rag.reranking("q", ["doc"], [0.7], ["chunk_123"], 1), (("doc",), (0.9,), (123,)))
+        rag.rerank_chunk.assert_called_once_with(0.7, 123)
+
+
 class ProcessPromptTests(unittest.TestCase):
     def test_process_prompt_usa_el_prompt_original(self):
         rag = MagicMock()

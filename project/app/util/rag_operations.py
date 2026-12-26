@@ -230,7 +230,7 @@ class RAG:
         maybe_unwanted_indx = []
 
         for doc, score, id_str in zip(documents, first_scores, ids):
-            indx = int(id_str[-1]) 
+            indx = int(id_str.rsplit("_", 1)[1])
             score = self.rerank_chunk(score, indx)
             if score >= self.min_score:
                 similar_chunks.append(doc)
