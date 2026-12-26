@@ -13,6 +13,13 @@
 
 ![Tender dashboard](docs/thesis/images/VentanaPrincipal.png)
 
+## Highlights
+
+- **Full pipeline, built solo:** scraping, document parsing, vector indexing, LLM extraction, SQL Server and a Django dashboard.
+- **47 structured fields per tender**, extracted from documents that follow no common template.
+- **Measured quality:** Context Precision 0.79, Response Relevancy 0.79 and Faithfulness 0.76 on a random sample of 30 tenders.
+- **41 automated tests** that run without SQL Server, the LLM API or a `.env` file.
+
 ## The problem
 
 Public tenders in Spain are published on the [Plataforma de Contratación del Sector Público](https://contrataciondelestado.es). The useful information (budget, execution period, award criteria, pricing formulas, guarantees...) is buried in long PDF, DOCX and ODT annexes. Each contracting body writes them with its own layout and vocabulary. Companies that bid on tenders spend hours reading them by hand.
@@ -61,6 +68,14 @@ flowchart LR
 | Retrieval | Semantic search plus keyword matching (per-field keyword lists in `Strings.json`), re-ranked with BM25. | rank-bm25, spaCy (lemmatisation) |
 | Extraction | One prompt per field. Each answer is captured as a typed record together with the chunks it came from (traceability). | OpenAI-compatible API, Pydantic |
 | Serving | Dashboard, statistics, Excel export, saved tenders and per-user alert rules. | Django |
+
+## Design decisions
+
+- **Recursive chunking instead of semantic chunking.** Semantic chunking adds embedding and clustering costs for every document, and the gain in coherence did not justify them here. 800 characters with 400 of overlap balanced coherence and efficiency.
+- **Tables are indexed twice, by rows and by columns.** Annexes mix both orientations and plain text extraction loses the table structure.
+- **Keyword search next to semantic search.** In testing, keyword search returned fewer but more accurate chunks, while embeddings cover annexes that word the same concept differently.
+- **One prompt per field.** Each field has its own keywords, expected document sections and output format. The cost is 47 LLM calls per tender.
+- **LLM-based evaluation instead of BLEU-style metrics.** Text-overlap metrics penalise correct answers that are worded differently ("8 months" against a full sentence saying the same).
 
 ## Results
 
