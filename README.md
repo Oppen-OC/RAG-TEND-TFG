@@ -3,7 +3,7 @@
 **End-to-end data pipeline that turns unstructured Spanish public-tender documents into a queryable, structured database, using web scraping, a vector store and LLM-based extraction.**
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-5.0-092E20?logo=django&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-vector%20store-FF6F00)
 ![Playwright](https://img.shields.io/badge/Playwright-scraping-2EAD33?logo=playwright&logoColor=white)
